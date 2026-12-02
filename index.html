@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ar" data-theme="dark" data-lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constella Multimedia Lab — Interactive Studio (Weeks 1–9)</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="constella-bg" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-star" aria-hidden="true">
+          <svg class="icon icon-brand" viewBox="0 0 24 24">
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path d="M20 3v4" />
+            <path d="M22 5h-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>Constella <span class="brand-accent">Multimedia Lab</span></h1>
+          <p class="subtitle" data-i18n="subtitle">تطبيق عملي تفاعلي شامل لجميع مفاهيم كورس Multimedia Programming (Weeks 1–9)</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="source-controls" id="globalImageControls">
+          <label class="btn btn-primary upload-btn" title="Upload an image from your device">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            <span data-i18n="uploadBtn">رفع صورة</span>
+            <input type="file" id="imageUploadInput" accept="image/*" hidden />
+          </label>
+          <div class="select-with-icon">
+            <svg class="icon select-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+              <circle cx="9" cy="9" r="2" />
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+            </svg>
+            <select id="sampleSelect" class="select-input select-bare" aria-label="Sample image">
+              <option value="flowers" data-i18n="sampleFlowers">صورة حقيقية: زهور ملونة (flowers.jpg)</option>
+              <option value="city" data-i18n="sampleCity">صورة حقيقية: مدينة وميناء (حواف وألوان)</option>
+              <option value="landscape" data-i18n="sampleLandscape">صورة حقيقية: جبال وبحيرة (تدرج لوني)</option>
+              <option value="geometry" data-i18n="sampleGeometry">نمط اختبار: حواف وترددات عالية</option>
+            </select>
+          </div>
+          <button id="downloadResultBtn" class="btn btn-secondary" title="Download current processed canvas">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span data-i18n="downloadBtn">حفظ النتيجة</span>
+          </button>
+        </div>
+        <button id="langToggleBtn" class="btn btn-secondary" title="Switch language (Arabic / English)" aria-label="Switch language">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+            <path d="M2 12h20" />
+          </svg>
+          <span id="langToggleLabel">English</span>
+        </button>
+        <button id="toggleCodeBtn" class="btn btn-ghost" title="Toggle Python / OpenCV code panel">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="16 18 22 12 16 6" />
+            <polyline points="8 6 2 12 8 18" />
+          </svg>
+          <span data-i18n="codeToggleBtn">كود بايثون</span>
+        </button>
+        <button id="themeToggleBtn" class="btn btn-icon" title="Switch dark/light theme" aria-label="Toggle theme">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="week-nav" id="weekNav" aria-label="Course Weeks">
+      <button class="week-pill active" data-tab="overview">
+        <span class="pill-badge pill-icon-badge">
+          <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1" />
+            <rect width="7" height="7" x="14" y="3" rx="1" />
+            <rect width="7" height="7" x="14" y="14" rx="1" />
+            <rect width="7" height="7" x="3" y="14" rx="1" />
+          </svg>
+        </span>
+        <span data-i18n="navOverview">نظرة شاملة</span>
+      </button>
+      <button class="week-pill" data-tab="w12">
+        <span class="pill-badge">W1–2</span>
+        <span>Python &amp; OOP</span>
+      </button>
+      <button class="week-pill" data-tab="w3">
+        <span class="pill-badge">W3</span>
+        <span>Digital Sound</span>
+      </button>
+      <button class="week-pill" data-tab="w4">
+        <span class="pill-badge">W4</span>
+        <span>Digital Images</span>
+      </button>
+      <button class="week-pill" data-tab="w5">
+        <span class="pill-badge">W5</span>
+        <span>Histogram</span>
+      </button>
+      <button class="week-pill" data-tab="w6">
+        <span class="pill-badge">W6</span>
+        <span>CMY / CMYK / HSV</span>
+      </button>
+      <button class="week-pill" data-tab="w7">
+        <span class="pill-badge">W7</span>
+        <span>Quantization</span>
+      </button>
+      <button class="week-pill" data-tab="w8">
+        <span class="pill-badge">W8</span>
+        <span>DCT &amp; IDCT</span>
+      </button>
+      <button class="week-pill" data-tab="w9">
+        <span class="pill-badge">W9</span>
+        <span>Wavelet (DWT)</span>
+      </button>
+    </nav>
+  </header>
+
+  <main class="workspace">
+    <div class="workspace-grid" id="workspaceGrid">
+      <section class="lab-stage" id="labStage">
+
+        <!-- OVERVIEW TAB -->
+        <div class="tab-panel active" id="tab-overview">
+          <div class="hero-card">
+            <div class="hero-text">
+              <span class="tag-chip">Sinai University • Multimedia Programming</span>
+              <h2 data-i18n="heroTitle">مختبر الوسائط المتعددة التفاعلي</h2>
+              <p data-i18n="heroDesc">
+                كل المفاهيم الرياضية والبرمجية من الأسبوع الأول للأسبوع التاسع شغالة قدامك بالوقت الفعلي داخل المتصفح — من توليد الموجات الصوتية ونظرية Nyquist، مروراً بتمثيل الصور كمصفوفات والـ Histogram ونماذج الألوان، وصولاً لضغط الصور بـ DCT وتحويل المويجات Wavelets (Haar &amp; db5).
+              </p>
+            </div>
+            <div class="hero-stats">
+              <div class="stat-box">
+                <strong id="overviewImgShape">—</strong>
+                <span data-i18n="statShape">أبعاد الصورة (H × W × C)</span>
+              </div>
+              <div class="stat-box">
+                <strong data-i18n="statWeeksVal">9 أسابيع</strong>
+                <span data-i18n="statWeeksLbl">تطبيق عملي تفاعلي بالكامل</span>
+              </div>
+              <div class="stat-box">
+                <strong>Real-Time</strong>
+                <span data-i18n="statRealtimeLbl">معالجة فورية للصوت والصورة</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="constellation-grid">
+            <article class="concept-card" data-goto="w12">
+              <div class="card-head"><span class="week-num">Week 1 &amp; 2</span><span class="lang-tag">Python / OOP</span></div>
+              <h3>Python &amp; OOP Image Pipeline</h3>
+              <p data-i18n-html="cardW12Desc">مصفوفات NumPy ثلاثية الأبعاد، فحص البكسل الحي <code>img[y][x]</code>، وبناء سلسلة معالجة كائنية التوجه (Classes &amp; Inheritance).</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w3">
+              <div class="card-head"><span class="week-num">Week 3</span><span class="lang-tag">DSP &amp; Audio</span></div>
+              <h3>Digital Sound &amp; Nyquist</h3>
+              <p data-i18n="cardW3Desc">توليد موجة Sine، التحكم في Gain، التقطيع الزمني (Sampling)، اختبار Aliasing، التكميم (Quantization)، وDAC + تشغيل صوتي فعلي.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w4">
+              <div class="card-head"><span class="week-num">Week 4</span><span class="lang-tag">OpenCV</span></div>
+              <h3>Digital Images Basics</h3>
+              <p data-i18n="cardW4Desc">فخ RGB vs BGR، التحويل للرمادي، العتبة الثنائية (Binary Threshold)، القص (Crop)، تغيير الحجم، والتدوير.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w5">
+              <div class="card-head"><span class="week-num">Week 5</span><span class="lang-tag">Histogram</span></div>
+              <h3>Image Histogram &amp; Masking</h3>
+              <p data-i18n="cardW5Desc">مدرج التكرار للرمادي وقنوات RGB، تغيير عدد الخانات (16–256 Bins)، وقناع منطقة الاهتمام (ROI Masking) مع التحقق من عدد البكسلات.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w6">
+              <div class="card-head"><span class="week-num">Week 6</span><span class="lang-tag">Color Space</span></div>
+              <h3>CMY, CMYK &amp; HSV Models</h3>
+              <p data-i18n="cardW6Desc">تحويل الطرح اللوني CMY، فصل أحبار الطباعة الـ 4 (C, M, Y, K)، إعادة بناء RGB، قنوات HSV، وحاسبة البكسل الواحد.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w7">
+              <div class="card-head"><span class="week-num">Week 7</span><span class="lang-tag">Bit-Depth</span></div>
+              <h3>Image Quantization</h3>
+              <p data-i18n="cardW7Desc">تقليل مستويات الإضاءة من 8-bit (256 مستوى) حتى 1-bit (مستويان)، حساب MSE/PSNR، ومقارنة الـ Bit-depths جنباً إلى جنب.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w8">
+              <div class="card-head"><span class="week-num">Week 8</span><span class="lang-tag">8×8 Blocks</span></div>
+              <h3>2D DCT &amp; IDCT Compression</h3>
+              <p data-i18n="cardW8Desc">تقسيم الصورة لبلوكات 8×8، إزاحة 128-، طيف الترددات اللوغاريتمي، حذف المعاملات الصغيرة (Threshold T)، وإعادة البناء.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+
+            <article class="concept-card" data-goto="w9">
+              <div class="card-head"><span class="week-num">Week 9</span><span class="lang-tag">PyWavelets</span></div>
+              <h3>Wavelet Transform (Haar &amp; db5)</h3>
+              <p data-i18n="cardW9Desc">التحليل المويجي ثنائي الأبعاد (cA, cH, cV, cD) بموجة Haar وDaubechies db5، التحليل متعدد المستويات (1–3 Levels)، وإعادة البناء.</p>
+              <span class="card-cta">
+                <span data-i18n="cardCta">افتح المختبر</span>
+                <svg class="icon icon-xs icon-arrow-dir" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              </span>
+            </article>
+          </div>
+        </div>
+
+        <!-- WEEK 1 & 2: PYTHON & OOP PIPELINE -->
+        <div class="tab-panel" id="tab-w12">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Weeks 1 &amp; 2 • Python Fundamentals &amp; OOP</span>
+              <h2 data-i18n="w12Title">تمثيل الصورة كمصفوفة وسلسلة المعالجة الكائنية (OOP Pipeline)</h2>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3 data-i18n="w12InspTitle">1. فحص مصفوفة الصورة الحية (NumPy Array Inspector)</h3>
+              <p class="muted" data-i18n="w12InspDesc">حرّك الماوس أو اضغط على أي بكسل لقراءة إحداثياته وقيمته بنظام RGB و OpenCV BGR.</p>
+              <div class="canvas-wrap interactive-canvas">
+                <canvas id="w12InspectorCanvas"></canvas>
+              </div>
+              <div class="pixel-readout" id="w12PixelReadout">
+                <div class="swatch" id="w12Swatch"></div>
+                <div class="readout-grid">
+                  <div><span class="lbl">Shape:</span> <code id="w12ShapeText">—</code></div>
+                  <div><span class="lbl">Index [y, x]:</span> <code id="w12CoordText">[0, 0]</code></div>
+                  <div><span class="lbl">RGB:</span> <code id="w12RgbText">[0, 0, 0]</code></div>
+                  <div><span class="lbl">OpenCV BGR:</span> <code id="w12BgrText">[0, 0, 0]</code></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 data-i18n="w12PipeTitle">2. سلسلة فلاتر OOP (Inheritance &amp; Pipeline)</h3>
+              <p class="muted" data-i18n-html="w12PipeDesc">كوّن Pipeline من كلاسات ترث من <code>ImageFilter</code> وشغّلها بالترتيب على الصورة:</p>
+              <div class="control-group">
+                <div class="oop-buttons">
+                  <button class="btn btn-sm btn-secondary oop-add-btn" data-op="grayscale">+ GrayscaleFilter()</button>
+                  <button class="btn btn-sm btn-secondary oop-add-btn" data-op="invert">+ InvertFilter()</button>
+                  <button class="btn btn-sm btn-secondary oop-add-btn" data-op="threshold">+ ThresholdFilter(127)</button>
+                  <button class="btn btn-sm btn-secondary oop-add-btn" data-op="rotate90">+ RotateFilter(90°)</button>
+                  <button class="btn btn-sm btn-secondary oop-add-btn" data-op="quantize4">+ QuantizeFilter(4-bit)</button>
+                  <button class="btn btn-sm btn-danger" id="oopClearBtn">
+                    <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 6h18" />
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    </svg>
+                    <span data-i18n="w12ClearBtn">مسح السلسلة</span>
+                  </button>
+                </div>
+                <div class="pipeline-list" id="oopPipelineList"></div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="w12PipelineCanvas"></canvas>
+              </div>
+              <pre class="mini-log" id="w12OopLog"></pre>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 3: DIGITAL SOUND -->
+        <div class="tab-panel" id="tab-w3">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 3 • Digital Sound &amp; Signal Processing</span>
+              <h2 data-i18n="w3Title">توليد الصوت الرقمي، التقطيع، نظرية Nyquist، التكميم، و DAC</h2>
+            </div>
+            <div class="nyquist-banner ok" id="w3NyquistBadge">Nyquist: OK</div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item">
+                <label><span data-i18n="w3FreqLbl">تردد الموجة (f):</span> <strong id="w3FreqVal">5 Hz</strong></label>
+                <input type="range" id="w3Freq" min="1" max="30" step="1" value="5" />
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w3FsLbl">معدل أخذ العينات (Fs):</span> <strong id="w3FsVal">25 Hz</strong></label>
+                <input type="range" id="w3Fs" min="4" max="80" step="1" value="25" />
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w3GainLbl">شدة الصوت (Gain):</span> <strong id="w3GainVal">1.0×</strong></label>
+                <input type="range" id="w3Gain" min="0.2" max="2.2" step="0.1" value="1.0" />
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w3BitsLbl">عمق التكميم (Bits):</span> <strong id="w3BitsVal">3 bits (8 levels)</strong></label>
+                <input type="range" id="w3Bits" min="1" max="8" step="1" value="3" />
+              </div>
+            </div>
+            <div class="audio-actions">
+              <button class="btn btn-primary" id="w3PlayOriginalBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="6 3 20 12 6 21 6 3" />
+                </svg>
+                <span data-i18n="w3PlayOrig">اسمع الموجة الأصلية (Audible ×60)</span>
+              </button>
+              <button class="btn btn-secondary" id="w3PlayQuantizedBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                </svg>
+                <span data-i18n="w3PlayQuant">اسمع بعد Sampling + Quantization</span>
+              </button>
+              <button class="btn btn-ghost" id="w3PresetAliasingBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                </svg>
+                <span data-i18n="w3PresetAlias">تجربة Aliasing (f=12, Fs=15)</span>
+              </button>
+              <button class="btn btn-ghost" id="w3PresetDefaultBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                  <path d="M3 3v5h5" />
+                </svg>
+                <span data-i18n="w3PresetDef">القيم الافتراضية (f=5, Fs=25)</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3 data-i18n="w3Plot1">1. Analog Sine Wave &amp; Gain (الموجة التناظرية + التكبير)</h3>
+              <canvas id="w3CanvasAnalog" width="560" height="220"></canvas>
+            </div>
+            <div class="card">
+              <h3 data-i18n="w3Plot2">2. Sampling — Time Axis (تقطيع محور الزمن عند Fs)</h3>
+              <canvas id="w3CanvasSample" width="560" height="220"></canvas>
+            </div>
+            <div class="card">
+              <h3 data-i18n="w3Plot3">3. Quantization — Amplitude Axis (تكميم السعة إلى 2^bits)</h3>
+              <canvas id="w3CanvasQuant" width="560" height="220"></canvas>
+            </div>
+            <div class="card">
+              <h3 data-i18n="w3Plot4">4. DAC Reconstruction — Zero-Order Hold (إعادة البناء)</h3>
+              <canvas id="w3CanvasDac" width="560" height="220"></canvas>
+            </div>
+          </div>
+          <div class="metrics-strip" id="w3Metrics"></div>
+        </div>
+
+        <!-- WEEK 4: DIGITAL IMAGES BASICS -->
+        <div class="tab-panel" id="tab-w4">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 4 • Digital Images with OpenCV</span>
+              <h2 data-i18n="w4Title">أساسيات الصور الرقمية (RGB/BGR، Grayscale، Binary، Crop، Resize، Rotate)</h2>
+            </div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item">
+                <label data-i18n="w4OpLbl">العملية (Operation):</label>
+                <select id="w4Operation" class="select-input">
+                  <option value="all" data-i18n="w4OpAll">عرض لوحة العمليات الكاملة (Grid)</option>
+                  <option value="bgr_trap" data-i18n="w4OpBgr">فخ OpenCV BGR بدون تحويل (RGB vs BGR)</option>
+                  <option value="grayscale" data-i18n="w4OpGray">التحويل للرمادي (Grayscale)</option>
+                  <option value="binary" data-i18n="w4OpBin">العتبة الثنائية (Binary Threshold)</option>
+                  <option value="crop" data-i18n="w4OpCrop">قص الصورة (Crop X1,Y1 -&gt; X2,Y2)</option>
+                  <option value="resize" data-i18n="w4OpResize">تغيير الحجم (Resize / Rescale)</option>
+                  <option value="rotate" data-i18n="w4OpRotate">تدوير الصورة (Rotate)</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w4ThreshLbl">عتبة Binary Threshold (T):</span> <strong id="w4ThreshVal">127</strong></label>
+                <input type="range" id="w4Thresh" min="0" max="255" value="127" />
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w4ScaleLbl">نسبة الحجم (Scale %):</span> <strong id="w4ScaleVal">50%</strong></label>
+                <input type="range" id="w4Scale" min="10" max="100" step="5" value="50" />
+              </div>
+              <div class="control-item">
+                <label data-i18n="w4RotLbl">زاوية التدوير (Rotate):</label>
+                <select id="w4RotateAngle" class="select-input">
+                  <option value="0" data-i18n="w4Rot0">0° (أصلي)</option>
+                  <option value="90" selected data-i18n="w4Rot90">90° مع عقارب الساعة</option>
+                  <option value="180" data-i18n="w4Rot180">180°</option>
+                  <option value="270" data-i18n="w4Rot270">270° (90° عكس العقارب)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="slider-grid crop-grid">
+              <div class="control-item">
+                <label>Crop X1 (%): <strong id="w4CropX1Val">15%</strong></label>
+                <input type="range" id="w4CropX1" min="0" max="90" value="15" />
+              </div>
+              <div class="control-item">
+                <label>Crop Y1 (%): <strong id="w4CropY1Val">15%</strong></label>
+                <input type="range" id="w4CropY1" min="0" max="90" value="15" />
+              </div>
+              <div class="control-item">
+                <label>Crop X2 (%): <strong id="w4CropX2Val">85%</strong></label>
+                <input type="range" id="w4CropX2" min="10" max="100" value="85" />
+              </div>
+              <div class="control-item">
+                <label>Crop Y2 (%): <strong id="w4CropY2Val">85%</strong></label>
+                <input type="range" id="w4CropY2" min="10" max="100" value="85" />
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col" id="w4ViewArea">
+            <div class="card">
+              <h3 data-i18n="w4OrigTitle">الأصلية (RGB) + منطقة القص</h3>
+              <div class="canvas-wrap"><canvas id="w4OrigCanvas"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 id="w4OutTitle">النتيجة المعالجة</h3>
+              <div class="canvas-wrap"><canvas id="w4OutCanvas"></canvas></div>
+            </div>
+          </div>
+          <div class="metrics-strip" id="w4Metrics"></div>
+        </div>
+
+        <!-- WEEK 5: IMAGE HISTOGRAM -->
+        <div class="tab-panel" id="tab-w5">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 5 • Image Histogram &amp; Region Masking</span>
+              <h2 data-i18n="w5Title">مدرج تكرار الصورة (Grayscale / RGB Histogram) والقناع (ROI Masking)</h2>
+            </div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item">
+                <label data-i18n="w5ModeLbl">نوع الـ Histogram:</label>
+                <select id="w5Mode" class="select-input">
+                  <option value="both" data-i18n="w5ModeBoth">الرمادي + قنوات RGB معاً</option>
+                  <option value="gray" data-i18n="w5ModeGray">الرمادي فقط (Grayscale)</option>
+                  <option value="rgb" data-i18n="w5ModeRgb">قنوات الألوان (R, G, B)</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w5BinsLbl">عدد الخانات (Bins):</span> <strong id="w5BinsVal">256</strong></label>
+                <select id="w5Bins" class="select-input">
+                  <option value="256" selected>256 bins (0–255)</option>
+                  <option value="64">64 bins</option>
+                  <option value="32">32 bins</option>
+                  <option value="16">16 bins (Student Task)</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label data-i18n="w5MaskLbl">قناع المنطقة (Mask Preset):</label>
+                <select id="w5MaskPreset" class="select-input">
+                  <option value="full" data-i18n="w5MaskFull">الصورة كاملة (Full Image)</option>
+                  <option value="center" data-i18n="w5MaskCenter">مربع المنتصف (Center ROI)</option>
+                  <option value="top_half" data-i18n="w5MaskTop">النصف العلوي (Top Half Task)</option>
+                  <option value="custom" data-i18n="w5MaskCustom">مخصص بالمنزلقات</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w5MaskXLbl">تطبيق Mask X:</span> <strong id="w5MaskRangeVal">0% – 100%</strong></label>
+                <div class="dual-range">
+                  <input type="range" id="w5MaskX1" min="0" max="90" value="20" />
+                  <input type="range" id="w5MaskX2" min="10" max="100" value="80" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3 data-i18n="w5ImgTitle">الصورة ومنطقة القناع (Mask Overlay)</h3>
+              <div class="canvas-wrap"><canvas id="w5ImageCanvas"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 data-i18n="w5ChartTitle">الرسم البياني للتكرار (calcHist Output)</h3>
+              <canvas id="w5HistCanvas" width="560" height="320"></canvas>
+            </div>
+          </div>
+          <div class="metrics-strip" id="w5Metrics"></div>
+        </div>
+
+        <!-- WEEK 6: COLOR MODELS -->
+        <div class="tab-panel" id="tab-w6">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 6 • Color Models (RGB, CMY, CMYK, HSV)</span>
+              <h2 data-i18n="w6Title">نماذج الألوان الطرحية والطباعة (CMY &amp; CMYK) ونموذج HSV</h2>
+            </div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item">
+                <label data-i18n="w6ModeLbl">نموذج العرض:</label>
+                <select id="w6Mode" class="select-input">
+                  <option value="cmyk_plates" data-i18n="w6ModePlates">فصل أحبار CMYK الأربعة (C, M, Y, K Plates)</option>
+                  <option value="cmy" data-i18n="w6ModeCmy">نموذج CMY (المكمل السلبي 1 - RGB)</option>
+                  <option value="cmyk_reconstruct" data-i18n="w6ModeRec">التحقق: إعادة بناء RGB من CMYK</option>
+                  <option value="hsv" data-i18n="w6ModeHsv">نموذج HSV (Hue, Saturation, Value)</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label data-i18n="w6StyleLbl">أسلوب عرض ألواح CMYK:</label>
+                <select id="w6PlateStyle" class="select-input">
+                  <option value="tinted" data-i18n="w6StyleTint">ألواح ملونة بلون الحبر (C/M/Y/K)</option>
+                  <option value="gray_r" data-i18n="w6StyleGrayR">تدرج كثافة الحبر (cmap='gray_r' الداكن = حبر أكثر)</option>
+                </select>
+              </div>
+              <div class="control-item span-2">
+                <label data-i18n="w6CalcLbl">حاسبة البكسل الواحد (Single-Pixel RGB -&gt; CMYK / HSV):</label>
+                <div class="pixel-calc">
+                  <input type="color" id="w6ColorPicker" value="#e11d74" />
+                  <label>R <input type="number" id="w6PixR" min="0" max="255" value="225" class="num-input" /></label>
+                  <label>G <input type="number" id="w6PixG" min="0" max="255" value="29" class="num-input" /></label>
+                  <label>B <input type="number" id="w6PixB" min="0" max="255" value="116" class="num-input" /></label>
+                  <code id="w6PixelOutput" class="calc-result">—</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col" id="w6SingleView">
+            <div class="card">
+              <h3 data-i18n="w6OrigTitle">الصورة الأصلية (RGB)</h3>
+              <div class="canvas-wrap"><canvas id="w6OrigCanvas"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 id="w6ResultTitle">الناتج اللوني</h3>
+              <div class="canvas-wrap"><canvas id="w6OutCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="four-col" id="w6PlatesGrid">
+            <div class="card mini-card"><h4>Cyan (C)</h4><canvas id="w6Plate1"></canvas></div>
+            <div class="card mini-card"><h4>Magenta (M)</h4><canvas id="w6Plate2"></canvas></div>
+            <div class="card mini-card"><h4>Yellow (Y)</h4><canvas id="w6Plate3"></canvas></div>
+            <div class="card mini-card"><h4>Black / Key (K)</h4><canvas id="w6Plate4"></canvas></div>
+          </div>
+          <div class="metrics-strip" id="w6Metrics"></div>
+        </div>
+
+        <!-- WEEK 7: IMAGE QUANTIZATION -->
+        <div class="tab-panel" id="tab-w7">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 7 • Image Quantization (Bit-Depth Reduction)</span>
+              <h2 data-i18n="w7Title">تكميم الصور الرقمية (Bit-Depth Quantization: 1-bit to 8-bit)</h2>
+            </div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item">
+                <label><span data-i18n="w7BitsLbl">عمق البت (Bit Depth):</span> <strong id="w7BitsVal">3 bits (8 levels)</strong></label>
+                <input type="range" id="w7Bits" min="1" max="8" step="1" value="3" />
+              </div>
+              <div class="control-item">
+                <label data-i18n="w7ViewLbl">وضع العرض:</label>
+                <select id="w7ViewMode" class="select-input">
+                  <option value="compare" data-i18n="w7ViewCompare">مقارنة الأصل (8-bit) مع الناتج</option>
+                  <option value="grid" data-i18n="w7ViewGrid">شبكة كل الأعماق (8, 5, 4, 3, 2, 1-bit)</option>
+                </select>
+              </div>
+              <div class="control-item span-2">
+                <label data-i18n="w7SandboxLbl">مختبر المصفوفة 1D (Student Task — np.linspace &amp; np.digitize):</label>
+                <div class="array-sandbox">
+                  <input type="text" id="w7ArrayInput" class="text-input" value="0, 50, 100, 150, 200, 255" />
+                  <code id="w7ArrayOutput" class="calc-result">—</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col" id="w7CompareArea">
+            <div class="card">
+              <h3 data-i18n="w7OrigTitle">الأصلية (8-bit / 256 levels)</h3>
+              <div class="canvas-wrap"><canvas id="w7OrigCanvas"></canvas></div>
+            </div>
+            <div class="card">
+              <h3 id="w7OutTitle">الصورة بعد التكميم</h3>
+              <div class="canvas-wrap"><canvas id="w7OutCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="three-col hidden" id="w7GridArea">
+            <div class="card mini-card"><h4>Original (8-bit / 256)</h4><canvas id="w7G8"></canvas></div>
+            <div class="card mini-card"><h4>5-bit (32 levels)</h4><canvas id="w7G5"></canvas></div>
+            <div class="card mini-card"><h4>4-bit (16 levels)</h4><canvas id="w7G4"></canvas></div>
+            <div class="card mini-card"><h4>3-bit (8 levels)</h4><canvas id="w7G3"></canvas></div>
+            <div class="card mini-card"><h4>2-bit (4 levels)</h4><canvas id="w7G2"></canvas></div>
+            <div class="card mini-card"><h4>1-bit (2 levels)</h4><canvas id="w7G1"></canvas></div>
+          </div>
+          <div class="metrics-strip" id="w7Metrics"></div>
+        </div>
+
+        <!-- WEEK 8: DCT & IDCT -->
+        <div class="tab-panel" id="tab-w8">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 8 • 8×8 Block DCT &amp; IDCT Compression</span>
+              <h2 data-i18n="w8Title">تحويل جيب التمام المتقطع (DCT &amp; IDCT) وضغط البلوكات 8×8</h2>
+            </div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item span-2">
+                <label><span data-i18n="w8ThreshLbl">عتبة حذف المعاملات الصغيرة (Threshold T):</span> <strong id="w8ThreshVal">10</strong></label>
+                <input type="range" id="w8Thresh" min="0" max="150" step="1" value="10" />
+              </div>
+              <div class="control-item">
+                <label data-i18n="w8PresetsLbl">اختصارات سريعة:</label>
+                <div class="inline-btns">
+                  <button class="btn btn-sm btn-secondary w8-preset" data-t="0" data-i18n="w8P0">T=0 (بدون فقد)</button>
+                  <button class="btn btn-sm btn-secondary w8-preset" data-t="10" data-i18n="w8P10">T=10 (كورس)</button>
+                  <button class="btn btn-sm btn-secondary w8-preset" data-t="40" data-i18n="w8P40">T=40 (ضغط عالي)</button>
+                  <button class="btn btn-sm btn-secondary w8-preset" data-t="90" data-i18n="w8P90">T=90 (فقد شديد)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="three-col">
+            <div class="card mini-card">
+              <h4>1. Original Grayscale (Aligned ÷ 8)</h4>
+              <div class="canvas-wrap interactive-canvas"><canvas id="w8OrigCanvas"></canvas></div>
+            </div>
+            <div class="card mini-card">
+              <h4>2. DCT Spectrum (log(|coeff| + 1))</h4>
+              <div class="canvas-wrap interactive-canvas"><canvas id="w8SpecCanvas"></canvas></div>
+            </div>
+            <div class="card mini-card">
+              <h4>3. Reconstructed After IDCT</h4>
+              <div class="canvas-wrap interactive-canvas"><canvas id="w8RecCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="metrics-strip" id="w8Metrics"></div>
+
+          <div class="card">
+            <h3 data-i18n="w8InspectorTitle">فاحص البلوك 8×8 (اضغط على أي مكان في الصورة لعرض مصفوفة الـ 8×8 DCT الخاصة به)</h3>
+            <p class="muted" id="w8BlockInfo">البلوك المحدد: (0, 0)</p>
+            <div class="two-col">
+              <div>
+                <h4 data-i18n="w8MatDctTitle">معاملات DCT بعد العتبة (8×8 Coefficients)</h4>
+                <div class="matrix-table" id="w8BlockDctTable"></div>
+              </div>
+              <div>
+                <h4 data-i18n="w8MatRecTitle">البكسلات المعاد بناؤها (IDCT + 128)</h4>
+                <div class="matrix-table" id="w8BlockRecTable"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- WEEK 9: WAVELET TRANSFORM -->
+        <div class="tab-panel" id="tab-w9">
+          <div class="panel-header">
+            <div>
+              <span class="tag-chip">Week 9 • 2D Wavelet Transform (PyWavelets &amp; OpenCV)</span>
+              <h2 data-i18n="w9Title">تحويل المويجات ثنائي الأبعاد (DWT &amp; IDWT — Haar &amp; db5)</h2>
+            </div>
+          </div>
+
+          <div class="card controls-bar">
+            <div class="slider-grid">
+              <div class="control-item">
+                <label data-i18n="w9WaveletLbl">نوع المويجة (Wavelet Family):</label>
+                <select id="w9Wavelet" class="select-input">
+                  <option value="db5" selected>Daubechies 5 (db5 — 10-tap)</option>
+                  <option value="haar">Haar Wavelet (2-tap)</option>
+                </select>
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w9LevelLbl">مستوى التحليل (Level):</span> <strong id="w9LevelVal">Level 1</strong></label>
+                <input type="range" id="w9Level" min="1" max="3" step="1" value="1" />
+              </div>
+              <div class="control-item">
+                <label><span data-i18n="w9ThreshLbl">ضغط/حذف التفاصيل (Detail Threshold):</span> <strong id="w9ThreshVal">0</strong></label>
+                <input type="range" id="w9Thresh" min="0" max="80" step="1" value="0" />
+              </div>
+              <div class="control-item">
+                <label data-i18n="w9ViewLbl">وضع العرض:</label>
+                <select id="w9ViewMode" class="select-input">
+                  <option value="bands" data-i18n="w9ViewBands">الشبكة الرباعية (cA, cH, cV, cD) + إعادة البناء</option>
+                  <option value="pyramid" data-i18n="w9ViewPyramid">الهرم متعدد المستويات (Multi-Level Pyramid)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3 id="w9BandsTitle">المكونات الأربعة (cA, cH, cV, cD)</h3>
+              <div class="four-subbands" id="w9FourBands">
+                <div class="subband-box"><span>cA (Approximation)</span><canvas id="w9cA"></canvas></div>
+                <div class="subband-box"><span>cH (Horizontal)</span><canvas id="w9cH"></canvas></div>
+                <div class="subband-box"><span>cV (Vertical)</span><canvas id="w9cV"></canvas></div>
+                <div class="subband-box"><span>cD (Diagonal)</span><canvas id="w9cD"></canvas></div>
+              </div>
+              <div class="canvas-wrap hidden" id="w9PyramidWrap">
+                <canvas id="w9PyramidCanvas"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <h3 data-i18n="w9RecTitle">إعادة البناء (idwt2 / waverec2 Reconstruction)</h3>
+              <div class="canvas-wrap"><canvas id="w9RecCanvas"></canvas></div>
+            </div>
+          </div>
+
+          <div class="metrics-strip" id="w9Metrics"></div>
+
+          <div class="card">
+            <h3 data-i18n="w9SandboxTitle">مختبر Haar لبلوك 2×2 (Student Task 4)</h3>
+            <div class="sandbox-2x2">
+              <div class="mat-inputs">
+                <input type="number" id="w9m00" value="1" class="num-input" />
+                <input type="number" id="w9m01" value="2" class="num-input" />
+                <input type="number" id="w9m10" value="3" class="num-input" />
+                <input type="number" id="w9m11" value="4" class="num-input" />
+              </div>
+              <div class="inline-btns">
+                <button class="btn btn-sm btn-secondary w9-preset" data-m="1,2,3,4">[[1,2],[3,4]]</button>
+                <button class="btn btn-sm btn-secondary w9-preset" data-m="9,9,0,0" data-i18n="w9EdgeH">[[9,9],[0,0]] (حافة أفقية)</button>
+                <button class="btn btn-sm btn-secondary w9-preset" data-m="9,0,9,0" data-i18n="w9EdgeV">[[9,0],[9,0]] (حافة رأسية)</button>
+              </div>
+              <div class="calc-result" id="w9Haar2x2Out">—</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- LIVE PYTHON CODE DRAWER -->
+      <aside class="code-drawer" id="codeDrawer">
+        <div class="drawer-header">
+          <div>
+            <span class="tag-chip">Python / OpenCV / PyWavelets</span>
+            <h3 id="codeTitle" data-i18n="codeTitle">الكود المكافئ في بايثون</h3>
+          </div>
+          <button class="btn btn-sm btn-ghost" id="copyCodeBtn">
+            <svg class="icon icon-xs" id="copyCodeIcon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span id="copyCodeLabel" data-i18n="copyBtn">نسخ</span>
+          </button>
+        </div>
+        <p class="muted code-hint" data-i18n="codeHint">يتحدّث تلقائياً حسب قيم المنزلقات الحالية لتشوف التطبيق العملي والكود في نفس اللحظة.</p>
+        <pre class="code-block"><code id="livePythonCode"></code></pre>
+      </aside>
+    </div>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
